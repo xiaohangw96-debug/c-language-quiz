@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>C语言期末刷题</title>
+<style>
+:root {
+  --bg: #f0f2f5; --card: #fff; --fg: #1a1a1a; --muted: #888;
+  --border: #e0e0e0; --blue: #3b82f6; --green: #22c55e; --red: #ef4444;
+  --orange: #f97316; --purple: #8b5cf6; --radius: 12px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--fg); min-height: 100vh; }
+.container { max-width: 720px; margin: 0 auto; padding: 12px; }
+.header { background: var(--card); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+.header h1 { font-size: 1rem; }
+.badge { padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+.badge-blue { background: #dbeafe; color: #1d4ed8; }
+.badge-green { background: #dcfce7; color: #15803d; }
+.badge-red { background: #fee2e2; color: #b91c1c; }
+.badge-orange { background: #ffedd5; color: #c2410c; }
+.badge-purple { background: #ede9fe; color: #6d28d9; }
+.progress-bar { display: flex; gap: 3px; padding: 8px 0; flex-wrap: wrap; }
+.progress-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+.progress-dot.correct { background: var(--green); }
+.progress-dot.wrong { background: var(--red); }
+.progress-dot.current { background: var(--blue); transform: scale(1.6); }
+.card { background: var(--card); border-radius: var(--radius); padding: 18px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.card .q-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.card .q-num { font-weight: 700; font-size: 1rem; }
+.card .q-type { padding: 2px 8px; border-radius: 12px; font-size: 0.7rem; font-weight: 600; }
+.card .q-text { font-size: 1.05rem; line-height: 1.7; margin-bottom: 16px; }
+.option { display: block; width: 100%; padding: 14px 16px; margin-bottom: 8px; border: 2px solid var(--border); border-radius: 10px; text-align: left; font-size: 0.95rem; cursor: pointer; background: var(--card); transition: all .15s; -webkit-tap-highlight-color: transparent; }
+.option:active { transform: scale(0.98); }
+.option:hover { border-color: var(--blue); }
+.option.selected { border-color: var(--blue); background: #eff6ff; }
+.option.correct { border-color: var(--green); background: #dcfce7; color: #15803d; font-weight: 600; }
+.option.wrong { border-color: var(--red); background: #fee2e2; color: #b91c1c; }
+.option.disabled { pointer-events: none; }
+.option.correct-choice { border-color: var(--green); background: #dcfce7; }
+.fill-input { width: 100%; padding: 14px 16px; border: 2px solid var(--border); border-radius: 10px; font-size: 0.95rem; background: var(--card); outline: none; }
+.fill-input:focus { border-color: var(--blue); }
+.fill-input.correct { border-color: var(--green); background: #dcfce7; }
+.fill-input.wrong { border-color: var(--red); background: #fee2e2; }
+.feedback { margin-top: 12px; padding: 12px 14px; border-radius: 10px; font-size: 0.9rem; line-height: 1.6; display: none; }
+.feedback.show { display: block; }
+.feedback.correct { background: #dcfce7; color: #15803d; }
+.feedback.wrong { background: #fee2e2; color: #b91c1c; }
+.btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.btn { padding: 12px 20px; border-radius: 10px; border: none; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all .15s; -webkit-tap-highlight-color: transparent; flex: 1; min-width: 80px; text-align: center; }
+.btn:active { transform: scale(0.96); }
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--fg); }
+.btn-green { background: var(--green); color: #fff; }
+.btn:disabled { opacity: 0.4; }
+.score-card { text-align: center; padding: 30px 20px; }
+.score-card .big { font-size: 3rem; font-weight: 800; margin: 10px 0; }
+.filter-tabs { display: flex; gap: 0; margin: 10px 0; background: var(--card); border-radius: var(--radius); overflow-x: auto; border: 1px solid var(--border); }
+.filter-tab { flex: 1; padding: 10px 8px; text-align: center; font-size: 0.75rem; border: none; background: transparent; color: var(--muted); cursor: pointer; font-weight: 500; white-space: nowrap; min-width: 50px; }
+.filter-tab.active { background: var(--blue); color: #fff; }
+.hint { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+@media (max-width: 400px) {
+  .card { padding: 14px; }
+  .card .q-text { font-size: 0.95rem; }
+  .option { padding: 12px 14px; font-size: 0.88rem; }
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>📝 C语言期末刷题</h1>
+  <span class="badge badge-blue" id="counter">1/75</span>
+</div>
+<div class="container">
+  <div class="progress-bar" id="progressBar"></div>
+  <div class="filter-tabs">
+    <button class="filter-tab active" onclick="setFilter('all')">全部(75)</button>
+    <button class="filter-tab" onclick="setFilter('wrong')">错题(<span id="wrongCount">0</span>)</button>
+    <button class="filter-tab" onclick="setFilter('single')">单选(49)</button>
+    <button class="filter-tab" onclick="setFilter('multi')">多选(9)</button>
+    <button class="filter-tab" onclick="setFilter('truefalse')">判断(9)</button>
+    <button class="filter-tab" onclick="setFilter('fill')">填空(8)</button>
+  </div>
+  <div class="card" id="questionCard"></div>
+  <div class="card score-card" id="scoreCard" style="display:none;"></div>
+</div>
+<script>
+const ALL_QUESTIONS = [{"id": 1, "type": "single", "question": "C语言中，结构体（struct）的主要作用是（ ）", "options": [{"label": "A", "text": "定义循环结构"}, {"label": "B", "text": "封装不同类型的数据为一个整体"}, {"label": "C", "text": "实现动态内存分配"}, {"label": "D", "text": "处理文件流"}], "answer": "B"}, {"id": 2, "type": "single", "question": "以下不属于循环语句的是（ ）", "options": [{"label": "A", "text": "for"}, {"label": "B", "text": "while"}, {"label": "C", "text": "do-while"}, {"label": "D", "text": "switch"}], "answer": "D"}, {"id": 3, "type": "single", "question": "函数调用自身的编程方式称为（ ）", "options": [{"label": "A", "text": "嵌套"}, {"label": "B", "text": "递归"}, {"label": "C", "text": "遍历"}, {"label": "D", "text": "迭代"}], "answer": "B"}, {"id": 4, "type": "single", "question": "C语言数组下标默认从几开始（ ）", "options": [{"label": "A", "text": "0"}, {"label": "B", "text": "1"}, {"label": "C", "text": "-1"}, {"label": "D", "text": "任意"}], "answer": "A"}, {"id": 5, "type": "single", "question": "二维数组一般用于表示（ ）", "options": [{"label": "A", "text": "单行数据"}, {"label": "B", "text": "网格/地图/棋盘"}, {"label": "C", "text": "单个数值"}, {"label": "D", "text": "字符"}], "answer": "B"}, {"id": 6, "type": "single", "question": "生成随机数需要使用的函数是（ ）", "options": [{"label": "A", "text": "printf()"}, {"label": "B", "text": "strlen()"}, {"label": "C", "text": "strcpy()"}, {"label": "D", "text": "rand()"}], "answer": "D"}, {"id": 7, "type": "single", "question": "设置随机数种子使用（ ）", "options": [{"label": "A", "text": "random()"}, {"label": "B", "text": "rand()"}, {"label": "C", "text": "srand(time(NULL))"}, {"label": "D", "text": "sleep()"}], "answer": "C"}, {"id": 8, "type": "single", "question": "模块化编程的核心是（ ）", "options": [{"label": "A", "text": "代码越长越好"}, {"label": "B", "text": "全部写在main里"}, {"label": "C", "text": "多用全局变量"}, {"label": "D", "text": "把功能拆分为函数"}], "answer": "D"}, {"id": 9, "type": "single", "question": "防止控制台程序闪烁的最佳做法是（ ）", "options": [{"label": "A", "text": "不断清屏"}, {"label": "B", "text": "光标定位覆盖重绘"}, {"label": "C", "text": "减少输出"}, {"label": "D", "text": "增加延时"}], "answer": "B"}, {"id": 10, "type": "single", "question": "非阻塞输入的特点是（ ）", "options": [{"label": "A", "text": "程序会等待按键"}, {"label": "B", "text": "不等待，不影响运行"}, {"label": "C", "text": "必须按回车"}, {"label": "D", "text": "只能读数字"}], "answer": "B"}, {"id": 11, "type": "single", "question": "用于检测是否有按键按下的函数是（ ）", "options": [{"label": "A", "text": "_kbhit()"}, {"label": "B", "text": "scanf()"}, {"label": "C", "text": "getchar()"}, {"label": "D", "text": "puts()"}], "answer": "A"}, {"id": 12, "type": "single", "question": "读取单个字符且不需要回车的是（ ）", "options": [{"label": "A", "text": "gets()"}, {"label": "B", "text": "scanf(\"%s\")"}, {"label": "C", "text": "_getch()"}, {"label": "D", "text": "fread()"}], "answer": "C"}, {"id": 13, "type": "single", "question": "Sleep(100) 的作用是（ ）", "options": [{"label": "A", "text": "暂停100秒"}, {"label": "B", "text": "暂停100毫秒"}, {"label": "C", "text": "清屏"}, {"label": "D", "text": "重启程序"}], "answer": "B"}, {"id": 14, "type": "single", "question": "下列属于分支语句的是（ ）", "options": [{"label": "A", "text": "if-else"}, {"label": "B", "text": "for"}, {"label": "C", "text": "break"}, {"label": "D", "text": "continue"}], "answer": "A"}, {"id": 15, "type": "single", "question": "结束本次循环并进入下一次循环使用（ ）", "options": [{"label": "A", "text": "break"}, {"label": "B", "text": "continue"}, {"label": "C", "text": "return"}, {"label": "D", "text": "exit"}], "answer": "B"}, {"id": 16, "type": "single", "question": "完全跳出循环使用（ ）", "options": [{"label": "A", "text": "sleep"}, {"label": "B", "text": "continue"}, {"label": "C", "text": "goto"}, {"label": "D", "text": "break"}], "answer": "D"}, {"id": 17, "type": "single", "question": "全局变量的作用域是（ ）", "options": [{"label": "A", "text": "整个程序"}, {"label": "B", "text": "仅当前函数"}, {"label": "C", "text": "仅main函数"}, {"label": "D", "text": "仅当前循环"}], "answer": "A"}, {"id": 18, "type": "single", "question": "局部变量的特点是（ ）", "options": [{"label": "A", "text": "函数外可访问"}, {"label": "B", "text": "函数内有效"}, {"label": "C", "text": "一直存在"}, {"label": "D", "text": "自动初始化"}], "answer": "B"}, {"id": 19, "type": "single", "question": "递归必须有（ ）", "options": [{"label": "A", "text": "循环"}, {"label": "B", "text": "结束条件"}, {"label": "C", "text": "指针"}, {"label": "D", "text": "全局变量"}], "answer": "B"}, {"id": 20, "type": "single", "question": "下列属于碰撞检测逻辑的是（ ）", "options": [{"label": "A", "text": "坐标是否越界/重合"}, {"label": "B", "text": "输出文字"}, {"label": "C", "text": "定义变量"}, {"label": "D", "text": "初始化数组"}], "answer": "A"}, {"id": 21, "type": "single", "question": "游戏主循环的标准流程是（ ）", "options": [{"label": "A", "text": "绘制→输入→逻辑→延时"}, {"label": "B", "text": "输入→绘制→逻辑→延时"}, {"label": "C", "text": "逻辑→输入→绘制→延时"}, {"label": "D", "text": "绘制→逻辑→输入→延时"}], "answer": "B"}, {"id": 22, "type": "single", "question": "控制台光标定位使用的函数是（ ）", "options": [{"label": "A", "text": "SetConsoleCursorPosition"}, {"label": "B", "text": "system(\"cls\")"}, {"label": "C", "text": "printf"}, {"label": "D", "text": "malloc"}], "answer": "A"}, {"id": 23, "type": "single", "question": "程序清屏常用命令是（ ）", "options": [{"label": "A", "text": "exit"}, {"label": "B", "text": "dir"}, {"label": "C", "text": "cd"}, {"label": "D", "text": "cls"}], "answer": "D"}, {"id": 24, "type": "single", "question": "适合表示方向、状态的是（ ）", "options": [{"label": "A", "text": "枚举"}, {"label": "B", "text": "数组"}, {"label": "C", "text": "指针"}, {"label": "D", "text": "文件"}], "answer": "A"}, {"id": 25, "type": "single", "question": "下列哪个不是模块化的优点（ ）", "options": [{"label": "A", "text": "易维护"}, {"label": "B", "text": "易调试"}, {"label": "C", "text": "代码混乱"}, {"label": "D", "text": "可复用"}], "answer": "C"}, {"id": 26, "type": "single", "question": "边界判断的作用是（ ）", "options": [{"label": "A", "text": "防止越界访问"}, {"label": "B", "text": "加快速度"}, {"label": "C", "text": "减少代码"}, {"label": "D", "text": "自动修复bug"}], "answer": "A"}, {"id": 27, "type": "single", "question": "游戏中\"吃到物品\"的判断依据是（ ）", "options": [{"label": "A", "text": "随机触发"}, {"label": "B", "text": "按键按下"}, {"label": "C", "text": "时间到"}, {"label": "D", "text": "坐标重合"}], "answer": "D"}, {"id": 28, "type": "single", "question": "程序入口函数是（ ）", "options": [{"label": "A", "text": "draw"}, {"label": "B", "text": "init"}, {"label": "C", "text": "main"}, {"label": "D", "text": "input"}], "answer": "C"}, {"id": 29, "type": "single", "question": "枚举类型的主要作用是（ ）", "options": [{"label": "A", "text": "提高代码可读性"}, {"label": "B", "text": "分配内存"}, {"label": "C", "text": "实现递归"}, {"label": "D", "text": "处理文件"}], "answer": "A"}, {"id": 30, "type": "single", "question": "枚举常量默认从（ ）开始取值", "options": [{"label": "A", "text": "0"}, {"label": "B", "text": "1"}, {"label": "C", "text": "-1"}, {"label": "D", "text": "由用户指定"}], "answer": "A"}, {"id": 31, "type": "single", "question": "在贪吃蛇中，用枚举表示方向的好处是（ ）", "options": [{"label": "A", "text": "可以算术运算"}, {"label": "B", "text": "增加代码可读性，避免魔数"}, {"label": "C", "text": "节省内存"}, {"label": "D", "text": "自动转换字符串"}], "answer": "B"}, {"id": 32, "type": "single", "question": "以下关于数组的描述，正确的是（ ）", "options": [{"label": "A", "text": "数组名是一个指针常量"}, {"label": "B", "text": "数组长度可以动态改变"}, {"label": "C", "text": "数组元素类型必须相同"}, {"label": "D", "text": "数组越界不会导致任何问题"}], "answer": "C"}, {"id": 33, "type": "single", "question": "字符串结束标志是（ ）", "options": [{"label": "A", "text": "'\\0'"}, {"label": "B", "text": "'\\n'"}, {"label": "C", "text": "'\\t'"}, {"label": "D", "text": "' '"}], "answer": "A"}, {"id": 34, "type": "single", "question": "以下哪个函数用于复制字符串？（ ）", "options": [{"label": "A", "text": "strcat()"}, {"label": "B", "text": "strcpy()"}, {"label": "C", "text": "strcmp()"}, {"label": "D", "text": "strlen()"}], "answer": "B"}, {"id": 35, "type": "single", "question": "以下哪个函数用于比较两个字符串？（ ）", "options": [{"label": "A", "text": "strcat()"}, {"label": "B", "text": "strcpy()"}, {"label": "C", "text": "strcmp()"}, {"label": "D", "text": "strlen()"}], "answer": "C"}, {"id": 36, "type": "single", "question": "指针变量存储的是（ ）", "options": [{"label": "A", "text": "数值"}, {"label": "B", "text": "地址"}, {"label": "C", "text": "字符"}, {"label": "D", "text": "浮点数"}], "answer": "B"}, {"id": 37, "type": "single", "question": "以下关于指针的说法，正确的是（ ）", "options": [{"label": "A", "text": "指针可以指向任何类型的变量"}, {"label": "B", "text": "指针必须初始化才能使用"}, {"label": "C", "text": "指针可以进行乘除运算"}, {"label": "D", "text": "空指针指向地址0"}], "answer": "B"}, {"id": 38, "type": "single", "question": "文件操作中，打开文件的函数是（ ）", "options": [{"label": "A", "text": "fopen()"}, {"label": "B", "text": "fclose()"}, {"label": "C", "text": "fread()"}, {"label": "D", "text": "fwrite()"}], "answer": "A"}, {"id": 39, "type": "single", "question": "文件操作中，关闭文件的函数是（ ）", "options": [{"label": "A", "text": "fopen()"}, {"label": "B", "text": "fclose()"}, {"label": "C", "text": "fread()"}, {"label": "D", "text": "fwrite()"}], "answer": "B"}, {"id": 40, "type": "single", "question": "以下哪个是C语言的预处理命令？（ ）", "options": [{"label": "A", "text": "#include"}, {"label": "B", "text": "printf"}, {"label": "C", "text": "main"}, {"label": "D", "text": "struct"}], "answer": "A"}, {"id": 41, "type": "single", "question": "以下哪个是C语言的位运算符？（ ）", "options": [{"label": "A", "text": "&&"}, {"label": "B", "text": "||"}, {"label": "C", "text": "&"}, {"label": "D", "text": "!"}], "answer": "C"}, {"id": 42, "type": "single", "question": "宏定义#define PI 3.14，则PI在程序中是（ ）", "options": [{"label": "A", "text": "变量"}, {"label": "B", "text": "常量"}, {"label": "C", "text": "函数"}, {"label": "D", "text": "数组"}], "answer": "B"}, {"id": 43, "type": "single", "question": "sizeof(int) 在32位系统中通常返回（ ）", "options": [{"label": "A", "text": "2"}, {"label": "B", "text": "4"}, {"label": "C", "text": "8"}, {"label": "D", "text": "16"}], "answer": "B"}, {"id": 44, "type": "single", "question": "以下哪个是C语言的合法标识符？（ ）", "options": [{"label": "A", "text": "2abc"}, {"label": "B", "text": "_abc"}, {"label": "C", "text": "abc-2"}, {"label": "D", "text": "if"}], "answer": "B"}, {"id": 45, "type": "single", "question": "break语句不能用于（ ）", "options": [{"label": "A", "text": "for循环"}, {"label": "B", "text": "while循环"}, {"label": "C", "text": "switch语句"}, {"label": "D", "text": "if语句"}], "answer": "D"}, {"id": 46, "type": "single", "question": "continue语句的作用是（ ）", "options": [{"label": "A", "text": "跳出循环"}, {"label": "B", "text": "结束程序"}, {"label": "C", "text": "跳过本次循环剩余语句"}, {"label": "D", "text": "返回函数值"}], "answer": "C"}, {"id": 47, "type": "single", "question": "以下关于二维数组初始化的描述，正确的是（ ）", "options": [{"label": "A", "text": "int a[2][3] = {{1,2},{3,4,5}};"}, {"label": "B", "text": "int a[2][3] = {1,2,3,4,5,6};"}, {"label": "C", "text": "int a[][3] = {1,2,3,4,5};"}, {"label": "D", "text": "以上均可"}], "answer": "D"}, {"id": 48, "type": "single", "question": "在图形图像版扫雷中，使用数组表示整个雷区，每个元素存储该格子的雷数，这种设计的优点是（ ）", "options": [{"label": "A", "text": "数据组织清晰，便于逻辑处理"}, {"label": "B", "text": "可以节省内存"}, {"label": "C", "text": "不需要结构体"}, {"label": "D", "text": "可以直接输出字符串"}], "answer": "A"}, {"id": 49, "type": "single", "question": "C语言中，void类型表示（ ）", "options": [{"label": "A", "text": "无类型"}, {"label": "B", "text": "整型"}, {"label": "C", "text": "浮点型"}, {"label": "D", "text": "字符型"}], "answer": "A"}, {"id": 50, "type": "multi", "question": "以下属于C语言循环结构的有（ ）", "options": [{"label": "A", "text": "for"}, {"label": "B", "text": "while"}, {"label": "C", "text": "do-while"}, {"label": "D", "text": "switch"}], "answer": "ABC"}, {"id": 51, "type": "multi", "question": "以下属于分支结构的有（ ）", "options": [{"label": "A", "text": "if-else"}, {"label": "B", "text": "switch-case"}, {"label": "C", "text": "for"}, {"label": "D", "text": "continue"}], "answer": "AB"}, {"id": 52, "type": "multi", "question": "模块化编程的优点包括（ ）", "options": [{"label": "A", "text": "结构清晰"}, {"label": "B", "text": "便于调试"}, {"label": "C", "text": "代码可复用"}, {"label": "D", "text": "耦合性高"}], "answer": "ABC"}, {"id": 53, "type": "multi", "question": "游戏主循环通常包含的步骤有（ ）", "options": [{"label": "A", "text": "输入处理"}, {"label": "B", "text": "逻辑更新"}, {"label": "C", "text": "画面绘制"}, {"label": "D", "text": "延时控制"}], "answer": "ABCD"}, {"id": 54, "type": "multi", "question": "数组的常见应用有（ ）", "options": [{"label": "A", "text": "存储地图数据"}, {"label": "B", "text": "管理蛇身坐标列表"}, {"label": "C", "text": "存储扫雷雷区"}, {"label": "D", "text": "动态扩展长度"}], "answer": "ABC"}, {"id": 55, "type": "multi", "question": "程序交互方式包括（ ）", "options": [{"label": "A", "text": "键盘输入"}, {"label": "B", "text": "鼠标操作"}, {"label": "C", "text": "文件读写"}, {"label": "D", "text": "网络通信"}], "answer": "AB"}, {"id": 56, "type": "multi", "question": "以下属于碰撞检测场景的有（ ）", "options": [{"label": "A", "text": "蛇撞墙"}, {"label": "B", "text": "蛇咬自身"}, {"label": "C", "text": "扫雷踩雷"}, {"label": "D", "text": "哆啦A梦画圆"}], "answer": "ABC"}, {"id": 57, "type": "multi", "question": "良好编程习惯包括（ ）", "options": [{"label": "A", "text": "模块化拆分"}, {"label": "B", "text": "有意义的命名"}, {"label": "C", "text": "添加注释"}, {"label": "D", "text": "单一职责函数"}], "answer": "ABCD"}, {"id": 58, "type": "multi", "question": "网格游戏通用逻辑包含（ ）", "options": [{"label": "A", "text": "双层循环遍历"}, {"label": "B", "text": "坐标边界检查"}, {"label": "C", "text": "随机生成元素"}, {"label": "D", "text": "碰撞检测"}], "answer": "ABCD"}, {"id": 59, "type": "truefalse", "question": "递归函数必须设定结束条件，否则会无限调用导致栈溢出。（ ）", "options": [], "answer": "正确"}, {"id": 60, "type": "truefalse", "question": "C语言数组下标从0开始。（ ）", "options": [], "answer": "正确"}, {"id": 61, "type": "truefalse", "question": "模块化编程主张将所有代码写在main函数中。（ ）", "options": [], "answer": "错误"}, {"id": 62, "type": "truefalse", "question": "一维数组可以表示网格地图的行和列。（ ）", "options": [], "answer": "错误"}, {"id": 63, "type": "truefalse", "question": "全局变量可以被程序中的所有函数访问。（ ）", "options": [], "answer": "正确"}, {"id": 64, "type": "truefalse", "question": "continue 语句可以跳出当前所在循环。（ ）", "options": [], "answer": "错误"}, {"id": 65, "type": "truefalse", "question": "游戏主循环是所有实时游戏程序的通用框架。（ ）", "options": [], "answer": "正确"}, {"id": 66, "type": "truefalse", "question": "随机数种子通常使用系统时间进行初始化。（ ）", "options": [], "answer": "正确"}, {"id": 67, "type": "truefalse", "question": "边界判断可以有效防止数组越界访问。（ ）", "options": [], "answer": "正确"}, {"id": 68, "type": "fill", "question": "在贪吃蛇游戏中，蛇身的每个节点通常使用______结构体来表示。", "options": [], "answer": "坐标"}, {"id": 69, "type": "fill", "question": "扫雷中，若一个格子周围有3颗雷，则该格子显示的数字是______。", "options": [], "answer": "3"}, {"id": 70, "type": "fill", "question": "设置随机数种子的函数是 ______(time(NULL))。", "options": [], "answer": "srand"}, {"id": 71, "type": "fill", "question": "控制台清屏命令是 system(\"______\")。", "options": [], "answer": "cls"}, {"id": 72, "type": "fill", "question": "非阻塞输入可使用 _kbhit() 结合 ______() 读取按键。", "options": [], "answer": "_getch"}, {"id": 73, "type": "fill", "question": "在游戏主循环中，控制帧率通常使用 ______() 函数延时。", "options": [], "answer": "Sleep"}, {"id": 74, "type": "fill", "question": "判断蛇头是否吃到食物的条件是蛇头坐标与食物坐标______。", "options": [], "answer": "重合"}, {"id": 75, "type": "fill", "question": "C语言中，程序入口函数是 ______。", "options": [], "answer": "main"}];
+
+const STORAGE_KEY = 'c_quiz_state';
+let state = { answers:{}, userAnswers:{}, multiSelects:{}, currentIdx:0, filter:'all' };
+let filteredIds = [];
+
+try {
+  const s = localStorage.getItem(STORAGE_KEY);
+  if(s) { const p=JSON.parse(s); state.answers=p.answers||{}; state.userAnswers=p.userAnswers||{}; state.filter=p.filter||'all'; state.multiSelects=p.multiSelects||{}; }
+} catch(e) {}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    answers: state.answers, userAnswers: state.userAnswers,
+    multiSelects: state.multiSelects, filter: state.filter
+  }));
+}
+
+function getWrongIds() {
+  return Object.entries(state.answers).filter(([,v])=>v==='wrong').map(([k])=>parseInt(k));
+}
+
+function applyFilter() {
+  const all = ALL_QUESTIONS.map(q=>q.id);
+  if(state.filter==='all') filteredIds=[...all];
+  else if(state.filter==='wrong') filteredIds=getWrongIds();
+  else filteredIds=ALL_QUESTIONS.filter(q=>q.type===state.filter).map(q=>q.id);
+  if(filteredIds.length===0) state.currentIdx=0;
+  else if(state.currentIdx>=filteredIds.length) state.currentIdx=filteredIds.length-1;
+}
+
+function setFilter(f) { state.filter=f; state.currentIdx=0; applyFilter(); saveState(); render(); }
+
+function getQ(id) { return ALL_QUESTIONS.find(q=>q.id===id); }
+
+function render() {
+  applyFilter();
+  document.getElementById('counter').textContent = filteredIds.length>0 ? `${state.currentIdx+1}/${filteredIds.length}` : '0/0';
+  document.getElementById('wrongCount').textContent = getWrongIds().length;
+
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.toggle('active',
+    (state.filter==='all'&&b.textContent.startsWith('全部'))||
+    (state.filter==='wrong'&&b.textContent.startsWith('错题'))||
+    (state.filter==='single'&&b.textContent.startsWith('单选'))||
+    (state.filter==='multi'&&b.textContent.startsWith('多选'))||
+    (state.filter==='truefalse'&&b.textContent.startsWith('判断'))||
+    (state.filter==='fill'&&b.textContent.startsWith('填空'))
+  ));
+
+  document.getElementById('progressBar').innerHTML = filteredIds.map((id,i)=>{
+    let cls='';
+    if(state.answers[id]==='correct') cls='correct';
+    else if(state.answers[id]==='wrong') cls='wrong';
+    if(i===state.currentIdx) cls+=' current';
+    return `<div class="progress-dot ${cls}" onclick="state.currentIdx=${i};render();" style="cursor:pointer;"></div>`;
+  }).join('');
+
+  if(filteredIds.length===0) {
+    document.getElementById('questionCard').innerHTML = `<div style="text-align:center;padding:40px 20px;">
+      <div style="font-size:3rem;margin-bottom:10px;">🎉</div>
+      <div style="font-weight:600;">${state.filter==='wrong'?'没有错题了！全部答对！':'该分类下无题目'}</div>
+      ${state.filter==='wrong'?'<button class="btn btn-blue" style="margin-top:12px;" onclick="setFilter(\'all\')">继续刷全部</button>':''}</div>`;
+    document.getElementById('scoreCard').style.display='none';
+    return;
+  }
+
+  const qid = filteredIds[state.currentIdx];
+  const q = getQ(qid);
+  const isAnswered = state.answers[qid] !== undefined;
+  const userAns = state.userAnswers[qid];
+  const multiSel = state.multiSelects[qid] || [];
+
+  let html = `<div class="q-header">
+    <span class="q-num">第${q.id}题</span>
+    <span class="q-type badge-${q.type==='single'?'blue':q.type==='multi'?'purple':q.type==='truefalse'?'orange':'green'}">${
+      q.type==='single'?'单选':q.type==='multi'?'多选':q.type==='truefalse'?'判断':'填空'}</span>
+    ${q.type==='multi'?'<span style="font-size:0.7rem;color:var(--muted);">（可多选）</span>':''}
+  </div>`;
+
+  let qText = q.question;
+  if(q.type==='fill') qText = qText.replace(/______/g, '<span style="border-bottom:2px dashed var(--blue);color:var(--blue);font-weight:600;">______</span>');
+  html += `<div class="q-text">${qText}</div>`;
+
+  if(q.type==='single') {
+    q.options.forEach(opt => {
+      let cls = 'option';
+      if(isAnswered) {
+        cls += ' disabled';
+        if(opt.label===q.answer) cls += ' correct';
+        else if(userAns===opt.label && userAns!==q.answer) cls += ' wrong';
+      } else if(userAns===opt.label) cls += ' selected';
+      html += `<button class="${cls}" onclick="answerSingle('${opt.label}')">${opt.label}. ${opt.text}</button>`;
+    });
+    if(isAnswered && userAns!==q.answer) html += `<div class="feedback wrong show">❌ 错误，正确答案是 <b>${q.answer}</b></div>`;
+    else if(isAnswered && userAns===q.answer) html += `<div class="feedback correct show">✅ 正确！</div>`;
+
+  } else if(q.type==='multi') {
+    q.options.forEach(opt => {
+      let cls = 'option';
+      const isSelected = multiSel.includes(opt.label);
+      if(isAnswered) {
+        cls += ' disabled';
+        const isCorrectOpt = q.answer.includes(opt.label);
+        if(isSelected && isCorrectOpt) cls += ' correct';
+        else if(isSelected && !isCorrectOpt) cls += ' wrong';
+        else if(!isSelected && isCorrectOpt) cls += ' correct-choice';
+      } else if(isSelected) cls += ' selected';
+      html += `<button class="${cls}" onclick="toggleMulti('${opt.label}')">${opt.label}. ${opt.text}</button>`;
+    });
+    if(!isAnswered) html += `<button class="btn btn-blue" style="width:100%;margin-top:8px;" onclick="answerMulti()">确认提交</button>`;
+    else {
+      const correct = checkMultiAnswer(q.answer, multiSel);
+      if(correct) html += `<div class="feedback correct show">✅ 正确！答案：${q.answer}</div>`;
+      else html += `<div class="feedback wrong show">❌ 错误，正确答案是 <b>${q.answer}</b></div>`;
+    }
+
+  } else if(q.type==='truefalse') {
+    html += `<button class="option${isAnswered&&userAns==='正确'?(q.answer==='正确'?' correct':' wrong'):(userAns==='正确'&&!isAnswered?' selected':'')}${isAnswered?' disabled':''}" onclick="answerTF('正确')">✅ 正确</button>`;
+    html += `<button class="option${isAnswered&&userAns==='错误'?(q.answer==='错误'?' correct':' wrong'):(userAns==='错误'&&!isAnswered?' selected':'')}${isAnswered?' disabled':''}" onclick="answerTF('错误')">❌ 错误</button>`;
+    if(isAnswered && userAns!==q.answer) html += `<div class="feedback wrong show">❌ 错误，正确答案是 <b>${q.answer}</b></div>`;
+    else if(isAnswered) html += `<div class="feedback correct show">✅ 正确！</div>`;
+
+  } else if(q.type==='fill') {
+    html += `<input class="fill-input${isAnswered?(isFillCorrect(q.answer,userAns)?' correct':' wrong'):''}" id="fillInput" placeholder="输入答案..." value="${userAns||''}" ${isAnswered?'disabled':''} />`;
+    if(!isAnswered) html += `<button class="btn btn-blue" style="margin-top:10px;width:100%;" onclick="answerFill()">确认提交</button>`;
+    else {
+      if(isFillCorrect(q.answer,userAns)) html += `<div class="feedback correct show">✅ 正确！答案：${q.answer}</div>`;
+      else html += `<div class="feedback wrong show">❌ 你的答案：${userAns||'(空)'}<br>正确答案：<b>${q.answer}</b></div>`;
+    }
+  }
+
+  html += `<div class="btn-row">
+    <button class="btn btn-outline" onclick="prevQ()" ${state.currentIdx===0?'disabled':''}>⬅ 上一题</button>
+    <button class="btn btn-outline" onclick="nextQ()" ${state.currentIdx>=filteredIds.length-1?'disabled':''}>下一题 ➡</button>
+  </div>`;
+
+  document.getElementById('questionCard').innerHTML = html;
+
+  const total=Object.keys(state.answers).length, correct=Object.values(state.answers).filter(v=>v==='correct').length;
+  document.getElementById('scoreCard').style.display='block';
+  document.getElementById('scoreCard').innerHTML = `
+    <div class="detail">已答 ${total} 题 | ✅ ${correct} | ❌ ${total-correct}</div>
+    <button class="btn btn-outline" style="margin-top:8px;" onclick="resetQuiz()">重置进度</button>`;
+}
+
+function checkMultiAnswer(correctAns, selected) {
+  const cSet = new Set(correctAns.split(''));
+  const sSet = new Set(selected);
+  return cSet.size===sSet.size && [...cSet].every(x=>sSet.has(x));
+}
+
+function isFillCorrect(correctAns, userAns) {
+  const ua = (userAns||'').toLowerCase().replace(/\s/g,'');
+  const ca = correctAns.toLowerCase().replace(/\s/g,'');
+  return ua===ca || ca.includes(ua) || ua.includes(ca.substring(0,Math.max(3,ca.length-2)));
+}
+
+function toggleMulti(label) {
+  const qid = filteredIds[state.currentIdx];
+  if(state.answers[qid]!==undefined) return;
+  let sel = state.multiSelects[qid] || [];
+  if(sel.includes(label)) sel=sel.filter(x=>x!==label);
+  else sel=[...sel, label];
+  state.multiSelects[qid] = sel;
+  saveState(); render();
+}
+
+function answerSingle(label) {
+  const qid = filteredIds[state.currentIdx], q = getQ(qid);
+  if(state.answers[qid]!==undefined) return;
+  state.userAnswers[qid]=label; state.answers[qid]=label===q.answer?'correct':'wrong';
+  saveState(); render();
+}
+
+function answerMulti() {
+  const qid = filteredIds[state.currentIdx], q = getQ(qid);
+  if(state.answers[qid]!==undefined) return;
+  const sel = state.multiSelects[qid]||[];
+  if(sel.length===0) return;
+  state.userAnswers[qid]=sel.join('');
+  state.answers[qid]=checkMultiAnswer(q.answer,sel)?'correct':'wrong';
+  saveState(); render();
+}
+
+function answerTF(label) {
+  const qid = filteredIds[state.currentIdx], q = getQ(qid);
+  if(state.answers[qid]!==undefined) return;
+  state.userAnswers[qid]=label; state.answers[qid]=label===q.answer?'correct':'wrong';
+  saveState(); render();
+}
+
+function answerFill() {
+  const qid = filteredIds[state.currentIdx];
+  if(state.answers[qid]!==undefined) return;
+  const ua = document.getElementById('fillInput').value.trim();
+  if(!ua) return;
+  const q = getQ(qid);
+  state.userAnswers[qid]=ua;
+  state.answers[qid]=isFillCorrect(q.answer,ua)?'correct':'wrong';
+  saveState(); render();
+}
+
+function prevQ() { if(state.currentIdx>0){state.currentIdx--;render();window.scrollTo(0,0);} }
+function nextQ() { if(state.currentIdx<filteredIds.length-1){state.currentIdx++;render();window.scrollTo(0,0);} }
+function resetQuiz() { state.answers={}; state.userAnswers={}; state.multiSelects={}; state.currentIdx=0; state.filter='all'; saveState(); render(); }
+
+applyFilter(); render();
+</script>
+</body>
+</html>
